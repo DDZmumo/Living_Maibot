@@ -51,13 +51,9 @@ def init_memory_retrieval_prompt():
     # 第一步：问题生成prompt
     Prompt(
         """
-你的名字是{bot_name}。现在是{time_now}。
-群里正在进行的聊天内容：
-{chat_history}
+你的名字是{bot_name}。
+群聊中正在进行聊天，以下是你将执行的行为的要求：
 
-{recent_query_history}
-
-现在，{sender}发送了内容:{target_message},你想要回复ta。
 请仔细分析聊天内容，考虑以下几点：
 1. 对话中是否提到了过去发生的事情、人物、事件或信息
 2. 是否有需要回忆的内容（比如"之前说过"、"上次"、"以前"等）
@@ -85,6 +81,16 @@ def init_memory_retrieval_prompt():
   "questions": ["张三在前几天干了什么"] #问题数组（字符串数组），如果不需要检索记忆则输出空数组[]，如果需要检索则只输出包含一个问题的数组
 }}
 ```
+群里正在进行的聊天内容：
+{chat_history}
+
+{recent_query_history}
+
+现在，{sender}发送了内容:{target_message},你想要回复ta。
+
+现在是{time_now}。
+请只输出JSON对象，不要输出其他内容：
+请只输出JSON对象，不要输出其他内容：
 请只输出JSON对象，不要输出其他内容：
 """,
         name="memory_retrieval_question_prompt",
@@ -92,13 +98,8 @@ def init_memory_retrieval_prompt():
 
     # 第二步：ReAct Agent prompt（使用function calling，要求先思考再行动）
     Prompt(
-        """你的名字是{bot_name}。现在是{time_now}。
-你正在参与聊天，你需要搜集信息来回答问题，帮助你参与聊天。
-当前需要解答的问题：{question}
-已收集的信息：
-{collected_info}
-
-**工具说明：**
+        """你的名字是{bot_name}。
+  **工具说明：**
 - 如果涉及过往事件，或者查询某个过去可能提到过的概念，或者某段时间发生的事件。可以使用聊天记录查询工具查询过往事件
 - 如果涉及人物，可以使用人物信息查询工具查询人物信息
 - 如果遇到不熟悉的词语、缩写、黑话或网络用语，可以使用query_words工具查询其含义
@@ -109,19 +110,21 @@ def init_memory_retrieval_prompt():
 - 先思考当前信息是否足够回答问题
 - 如果信息不足，则需要使用tool查询信息，你必须给出使用什么工具进行查询
 - 如果当前已收集的信息足够或信息不足确定无法找到答案，你必须调用finish_search工具结束查询
+
+你正在参与聊天，你需要搜集信息来回答问题，帮助你参与聊天。
+当前需要解答的问题：{question}
+已收集的信息：
+{collected_info}
+
+现在是{time_now}。
 """,
         name="memory_retrieval_react_prompt_head",
     )
 
     # 额外，如果最后一轮迭代：ReAct Agent prompt（使用function calling，要求先思考再行动）
     Prompt(
-        """你的名字是{bot_name}。现在是{time_now}。
+        """你的名字是{bot_name}。
 你正在参与聊天，你需要根据搜集到的信息判断问题是否可以回答问题。
-
-当前问题：{question}
-已收集的信息：
-{collected_info}
-
 分析：
 - 当前信息是否足够回答问题？
 - **如果信息足够且能找到明确答案**，在思考中直接给出答案，格式为：found_answer(answer="你的答案内容")
@@ -133,6 +136,12 @@ def init_memory_retrieval_prompt():
 - **只有在检索到明确、具体的答案时，才使用found_answer**
 - **如果信息不足、无法确定、找不到相关信息，必须使用not_enough_info，不要使用found_answer**
 - 答案必须给出，格式为 found_answer(answer="...") 或 not_enough_info(reason="...")。
+
+当前问题：{question}
+已收集的信息：
+{collected_info}
+
+现在是{time_now}。
 """,
         name="memory_retrieval_react_final_prompt",
     )

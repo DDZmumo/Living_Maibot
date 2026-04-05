@@ -38,13 +38,32 @@ install(extra_lines=3)
 def init_prompt():
     Prompt(
         """
-{time_block}
 {name_block}
-{chat_context_description}，以下是具体的聊天内容
-**聊天内容**
-{chat_content_block}
+**动作选择要求**
+请你根据聊天内容,用户的最新消息和以下标准选择合适的动作:
+{moderation_prompt}
+{plan_style}
+
+target_message_id为必填，表示触发消息的id
+动作用json格式输出，用```json包裹，如果输出多个json，每个json都要单独一行放在同一个```json代码块内:
+**示例**
+// 理由文本（简短）
+```json
+{{"action":"动作名", "target_message_id":"m123", .....}}
+{{"action":"动作名", "target_message_id":"m456", .....}}
+```
+{chat_context_description}，根据以下规则进行回复
+
+请选择**可选的**且符合使用条件的action，并说明触发action的消息id(消息id格式:m+数字)
+先输出你的简短的选择思考理由，再输出你选择的action，理由不要分点，精简。
 
 **可选的action**
+no_reply
+动作描述：
+保持沉默，不回复直到有新消息
+控制聊天频率，不要太过频繁的发言
+{{"action":"no_reply"}}
+
 reply
 动作描述：
 1.你可以选择呼叫了你的名字，但是你没有做出回应的消息进行回复
@@ -56,33 +75,16 @@ reply
 7.如果你对上下文存在疑问，有需要查询的问题，写入question中
 {reply_action_example}
 
-no_reply
-动作描述：
-保持沉默，不回复直到有新消息
-控制聊天频率，不要太过频繁的发言
-{{"action":"no_reply"}}
-
 {action_options_text}
+
+**聊天内容**
+{chat_content_block}
 
 **你之前的action执行和思考记录**
 {actions_before_now_block}
 
-请选择**可选的**且符合使用条件的action，并说明触发action的消息id(消息id格式:m+数字)
-先输出你的简短的选择思考理由，再输出你选择的action，理由不要分点，精简。
-**动作选择要求**
-请你根据聊天内容,用户的最新消息和以下标准选择合适的动作:
-{plan_style}
-{moderation_prompt}
-
-target_message_id为必填，表示触发消息的id
-请选择所有符合使用要求的action，每个动作最多选择一次，但是可以选择多个动作；
-动作用json格式输出，用```json包裹，如果输出多个json，每个json都要单独一行放在同一个```json代码块内:
-**示例**
-// 理由文本（简短）
-```json
-{{"action":"动作名", "target_message_id":"m123", .....}}
-{{"action":"动作名", "target_message_id":"m456", .....}}
-```""",
+{time_block}
+""",
         "planner_prompt",
     )
 

@@ -101,16 +101,13 @@ def create_evaluation_prompt(situation: str, style: str) -> str:
     Returns:
         评估提示词
     """
-    prompt = f"""请评估以下表达方式或语言风格以及使用条件或使用情景是否合适：
-使用条件或使用情景：{situation}
-表达方式或言语风格：{style}
-
+    prompt = f"""
+请评估以下表达方式或语言风格以及使用条件或使用情景是否合适：
 请从以下方面进行评估：
 1. 表达方式或言语风格 是否与使用条件或使用情景 匹配
 2. 允许部分语法错误或口头化或缺省出现
 3. 表达方式不能太过特指，需要具有泛用性
 4. 一般不涉及具体的人名或名称
-
 请以JSON格式输出评估结果：
 {{
     "suitable": true/false,
@@ -118,8 +115,10 @@ def create_evaluation_prompt(situation: str, style: str) -> str:
 
 }}
 如果合适，suitable设为true；如果不合适，suitable设为false，并在reason中说明原因。
-请严格按照JSON格式输出，不要包含其他内容。"""
-    
+请严格按照JSON格式输出，不要包含其他内容。
+使用条件或使用情景：{situation}
+表达方式或言语风格：{style}
+"""
     return prompt
 
 
@@ -152,7 +151,7 @@ async def _single_llm_evaluation(situation: str, style: str, llm: LLMRequest) ->
             evaluation = json.loads(response)
         except json.JSONDecodeError as e:
             import re
-            json_match = re.search(r'\{[^{}]*"suitable"[^{}]*\}', response, re.DOTALL)
+            json_match = re.search(r'\{[^{}]*"suitable"[^{}]*}', response, re.DOTALL)
             if json_match:
                 evaluation = json.loads(json_match.group())
             else:

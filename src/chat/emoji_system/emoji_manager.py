@@ -982,11 +982,10 @@ class EmojiManager:
 
             # 第二步：LLM情感分析 - 基于详细描述生成情感标签列表
             emotion_prompt = f"""
-这是一个聊天场景中的表情包描述：'{description}'
-
 请你识别这个表情包的含义和适用场景，给我简短的描述，每个描述不要超过15个字
 你可以关注其幽默和讽刺意味，动用贴吧，微博，小红书的知识，必须从互联网梗,meme的角度去分析
 请直接输出描述，不要出现任何其他内容，如果有多个描述，可以用逗号分隔
+这是一个聊天场景中的表情包描述：'{description}'
             """
             emotions_text, _ = await self.llm_emotion_judge.generate_response_async(
                 emotion_prompt, temperature=0.7, max_tokens=256

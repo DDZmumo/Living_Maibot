@@ -32,15 +32,8 @@ HIPPO_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "hippo_memorize
 def init_prompt():
     """初始化提示词模板"""
 
-    topic_analysis_prompt = """【历史话题标题列表】（仅标题，不含具体内容）：
-{history_topics_block}
-【历史话题标题列表结束】
-
-【本次聊天记录】（每条消息前有编号，用于后续引用）：
-{messages_block}
-【本次聊天记录结束】
-
-请完成以下任务：
+    topic_analysis_prompt = """
+你现在请完成以下任务：
 **识别话题**
 1. 识别【本次聊天记录】中正在进行的一个或多个话题；
 2. 【本次聊天记录】的中的消息可能与历史话题有关，也可能毫无关联。
@@ -59,15 +52,21 @@ def init_prompt():
   }},
   ...
 ]
+
+【历史话题标题列表】（仅标题，不含具体内容）：
+{history_topics_block}
+【历史话题标题列表结束】
+
+【本次聊天记录】（每条消息前有编号，用于后续引用）：
+{messages_block}
+【本次聊天记录结束】
+
+
 """
     Prompt(topic_analysis_prompt, "hippo_topic_analysis_prompt")
 
     topic_summary_prompt = """
-请基于以下话题，对聊天记录片段进行概括，提取以下信息：
-
-**话题**：{topic}
-
-**要求**：
+**对于基于话题对聊天片段进行概括的要求**：
 1. 关键词：提取与话题相关的关键词，用列表形式返回（3-10个关键词）
 2. 概括：对这段话的平文本概括（50-200字），要求：
    - 仔细地转述发生的事件和聊天内容；
@@ -83,9 +82,15 @@ def init_prompt():
     "key_point": ["关键信息1", "关键信息2", ...]
 }}
 
+请基于以下话题，对聊天记录片段进行概括，提取以下信息：
+
+**话题**：{topic}
+
 聊天记录：
 {original_text}
 
+请直接返回JSON，不要包含其他内容。
+请直接返回JSON，不要包含其他内容。
 请直接返回JSON，不要包含其他内容。
 """
     Prompt(topic_summary_prompt, "hippo_topic_summary_prompt")

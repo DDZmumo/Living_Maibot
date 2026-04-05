@@ -132,11 +132,8 @@ def create_evaluation_prompt(situation: str, style: str) -> str:
     Returns:
         评估提示词
     """
-    prompt = f"""请评估以下表达方式是否合适：
-
-情境（situation）：{situation}
-风格（style）：{style}
-
+    prompt = f"""
+请评估以下表达方式是否合适：
 请从以下方面进行评估：
 1. 情境描述是否清晰、准确
 2. 风格表达是否合理、自然
@@ -152,7 +149,12 @@ def create_evaluation_prompt(situation: str, style: str) -> str:
 }}
 
 如果合适，suitable设为true；如果不合适，suitable设为false，并在reason中说明原因。
-请严格按照JSON格式输出，不要包含其他内容。"""
+请严格按照JSON格式输出，不要包含其他内容。
+
+情境（situation）：{situation}
+风格（style）：{style}
+"""
+
     
     return prompt
 
