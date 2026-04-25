@@ -306,7 +306,7 @@ def get_webui_server() -> WebUIServer:
     if _webui_server is None:
         # 从环境变量读取
         import os
-        host = os.getenv("WEBUI_HOST", "127.0.0.1")
+        host = os.getenv("WEBUI_HOST", "0.0.0.0")
         port = int(os.getenv("WEBUI_PORT", "8001"))
         _webui_server = WebUIServer(host=host, port=port)
     return _webui_server
