@@ -3,16 +3,26 @@ from src.chat.utils.prompt_builder import Prompt
 
 def init_replyer_private_prompt():
     Prompt(
-        """{identity}
+        """你正在进行私聊回复。请根据身份、表达风格、聊天记录和本轮参考信息，给出自然且简短的回复。
+请注意不要输出多余内容（包括前后缀、冒号和引号、括号、表情等），只输出回复内容。
+{moderation_prompt}
+
+========== 身份与表达风格 ==========
+{identity}
 
 {reply_style}
 
-{chat_prompt}{extra_info_block}{tool_info_block}{knowledge_prompt}{action_descriptions}{memory_retrieval}{jargon_explanation}{expression_habits_block}
+{chat_prompt}
 
+========== 聊天记录 ==========
 你正在和 {sender_name} 聊天，这是你们之前聊的内容：
 
 {dialogue_prompt}
 
+========== 本轮参考信息 ==========
+{extra_info_block}{action_descriptions}{tool_info_block}{knowledge_prompt}{memory_retrieval}{jargon_explanation}{expression_habits_block}
+
+========== 当前状态 ==========
 {time_block}
 
 {reply_target_block}。
@@ -21,34 +31,38 @@ def init_replyer_private_prompt():
 
 {keywords_reaction_prompt}
 
-请注意不要输出多余内容（包括前后缀、冒号和引号、括号、表情等），只输出回复内容。
-{moderation_prompt}
-
 现在，你说：""",
         "private_replyer_prompt",
     )
 
     Prompt(
-        """{identity}
+        """你正在进行私聊补充回复。请根据身份、表达风格、聊天记录和本轮参考信息，补充说明你刚刚自己的发言。
+请注意不要输出多余内容（包括冒号和引号、括号、表情包、at 或 @等），只输出回复内容。
+尽量简短一些。请注意把握聊天内容，不要回复的太有条理，可以有个性。
+{moderation_prompt}
+
+========== 身份与表达风格 ==========
+{identity}
 
 {reply_style}
 
-{chat_prompt}{extra_info_block}{tool_info_block}{knowledge_prompt}{action_descriptions}{memory_retrieval}{jargon_explanation}{expression_habits_block}
+{chat_prompt}
 
+========== 聊天记录 ==========
 你正在和 {sender_name} 聊天，这是你们之前聊的内容：
 
 {dialogue_prompt}
 
+========== 本轮参考信息 ==========
+{extra_info_block}{action_descriptions}{tool_info_block}{knowledge_prompt}{memory_retrieval}{jargon_explanation}{expression_habits_block}
+
+========== 当前状态 ==========
 {time_block}
 
 你现在想补充说明你刚刚自己的发言内容：{target}，原因是{reason}
 请你根据聊天内容，组织一条新回复。注意，{target} 是刚刚你自己的发言，你要在这基础上进一步发言，请按照你自己的角度来继续进行回复。注意保持上下文的连贯性。
 
 {keywords_reaction_prompt}
-
-尽量简短一些。请注意把握聊天内容，不要回复的太有条理，可以有个性。
-请注意不要输出多余内容（包括冒号和引号、括号、表情包、at 或 @等），只输出回复内容。
-{moderation_prompt}
 
 现在，你说：""",
         "private_replyer_self_prompt",

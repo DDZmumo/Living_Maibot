@@ -79,6 +79,9 @@ class ChatConfig(ConfigBase):
     max_context_size: int = 18
     """上下文长度"""
 
+    context_trim_size: int = 5
+    """上下文裁切长度。超过上下文长度后，每次裁切最早的若干条聊天记录，使 prompt 前缀按块变化以提高上下文缓存命中率；设置为0则关闭"""
+
     mentioned_bot_reply: bool = True
     """是否启用提及必回复"""
 

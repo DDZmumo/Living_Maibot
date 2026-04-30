@@ -20,6 +20,7 @@ from src.chat.utils.utils import get_chat_type_and_target_info, is_bot_self
 from src.chat.utils.prompt_builder import global_prompt_manager
 from src.chat.utils.chat_message_builder import (
     build_readable_messages,
+    get_cache_friendly_context_messages,
     get_raw_msg_before_timestamp_with_chat,
     replace_user_references,
 )
@@ -799,10 +800,11 @@ class DefaultReplyer:
         # 将[picid:xxx]替换为具体的图片描述
         target = self._replace_picids_with_descriptions(target)
 
-        message_list_before_now_long = get_raw_msg_before_timestamp_with_chat(
+        message_list_before_now_long = get_cache_friendly_context_messages(
             chat_id=chat_id,
             timestamp=reply_time_point,
-            limit=global_config.chat.max_context_size * 1,
+            max_context_size=global_config.chat.max_context_size,
+            trim_size=global_config.chat.context_trim_size,
             filter_intercept_message_level=1,
         )
 
@@ -834,7 +836,7 @@ class DefaultReplyer:
         chat_talking_prompt_short = build_readable_messages(
             message_list_before_short,
             replace_bot_name=True,
-            timestamp_mode="relative",
+            timestamp_mode="normal_no_YMD",
             read_mark=0.0,
             show_actions=True,
             long_time_notice=True,
@@ -1028,7 +1030,7 @@ class DefaultReplyer:
         chat_talking_prompt_half = build_readable_messages(
             message_list_before_now_half,
             replace_bot_name=True,
-            timestamp_mode="relative",
+            timestamp_mode="normal_no_YMD",
             read_mark=0.0,
             show_actions=True,
         )

@@ -168,6 +168,10 @@ async def get_bot_config(_auth: bool = Depends(require_auth)):
         with open(config_path, "r", encoding="utf-8") as f:
             config_data = tomlkit.load(f)
 
+        chat_config = config_data.get("chat")
+        if isinstance(chat_config, dict) and "context_trim_size" not in chat_config:
+            chat_config["context_trim_size"] = ChatConfig().context_trim_size
+
         return {"success": True, "config": config_data}
     except HTTPException:
         raise

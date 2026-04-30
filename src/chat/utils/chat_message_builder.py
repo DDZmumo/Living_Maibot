@@ -315,6 +315,70 @@ def get_raw_msg_before_timestamp_with_chat(
     )
 
 
+def count_raw_msg_before_timestamp_with_chat(
+    chat_id: str, timestamp: float, filter_intercept_message_level: Optional[int] = None
+) -> int:
+    """获取指定聊天在时间戳之前的消息数量，过滤条件与 get_raw_msg_before_timestamp_with_chat 保持一致。"""
+    filter_query: dict[str, Any] = {"chat_id": chat_id, "time": {"$lt": timestamp}}
+    if filter_intercept_message_level is not None:
+        filter_query["intercept_message_level"] = {"$lte": filter_intercept_message_level}
+    return count_messages(message_filter=filter_query)
+
+
+def calculate_cache_friendly_context_limit(
+    total_count: int, max_context_size: Optional[int] = None, trim_size: Optional[int] = None
+) -> int:
+    """
+    计算用于 prompt 的缓存友好上下文长度。
+
+    当总消息数超过 max_context_size 后，不再每次滑动丢弃一条，而是每 trim_size 条消息为一组裁切。
+    例如 max=30、trim=5 时，prompt 上下文长度会按 30, 26, 27, 28, 29, 30, 26... 变化。
+    """
+    max_size = int(max_context_size if max_context_size is not None else global_config.chat.max_context_size)
+    trim = int(trim_size if trim_size is not None else getattr(global_config.chat, "context_trim_size", 0))
+
+    if total_count <= 0 or max_size <= 0:
+        return 0
+
+    if trim <= 0 or total_count <= max_size or max_size <= 1:
+        return min(total_count, max_size)
+
+    trim = min(trim, max_size - 1)
+    if trim <= 0:
+        return min(total_count, max_size)
+
+    return max_size - trim + 1 + ((total_count - max_size - 1) % trim)
+
+
+def get_cache_friendly_context_messages(
+    chat_id: str,
+    timestamp: float,
+    max_context_size: Optional[int] = None,
+    trim_size: Optional[int] = None,
+    filter_intercept_message_level: Optional[int] = None,
+) -> List[DatabaseMessages]:
+    """按配置裁切并获取用于 prompt 的上下文消息。"""
+    total_count = count_raw_msg_before_timestamp_with_chat(
+        chat_id=chat_id,
+        timestamp=timestamp,
+        filter_intercept_message_level=filter_intercept_message_level,
+    )
+    context_limit = calculate_cache_friendly_context_limit(
+        total_count=total_count,
+        max_context_size=max_context_size,
+        trim_size=trim_size,
+    )
+    if context_limit <= 0:
+        return []
+
+    return get_raw_msg_before_timestamp_with_chat(
+        chat_id=chat_id,
+        timestamp=timestamp,
+        limit=context_limit,
+        filter_intercept_message_level=filter_intercept_message_level,
+    )
+
+
 def get_raw_msg_before_timestamp_with_users(
     timestamp: float, person_ids: list, limit: int = 0
 ) -> List[DatabaseMessages]:

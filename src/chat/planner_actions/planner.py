@@ -15,7 +15,7 @@ from src.common.data_models.info_data_model import ActionPlannerInfo
 from src.chat.utils.prompt_builder import Prompt, global_prompt_manager
 from src.chat.utils.chat_message_builder import (
     build_readable_messages_with_id,
-    get_raw_msg_before_timestamp_with_chat,
+    get_cache_friendly_context_messages,
     replace_user_references,
 )
 from src.chat.utils.utils import get_chat_type_and_target_info, is_bot_self
@@ -333,10 +333,12 @@ class ActionPlanner:
         plan_start = time.perf_counter()
 
         # 获取聊天上下文
-        message_list_before_now = get_raw_msg_before_timestamp_with_chat(
+        planner_context_size = max(1, int(global_config.chat.max_context_size * 0.6))
+        message_list_before_now = get_cache_friendly_context_messages(
             chat_id=self.chat_id,
             timestamp=time.time(),
-            limit=int(global_config.chat.max_context_size * 0.6),
+            max_context_size=planner_context_size,
+            trim_size=global_config.chat.context_trim_size,
             filter_intercept_message_level=1,
         )
         message_id_list: list[Tuple[str, "DatabaseMessages"]] = []
